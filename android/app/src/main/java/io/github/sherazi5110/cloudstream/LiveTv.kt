@@ -274,7 +274,8 @@ object LiveTv {
 
     val availableToProfile: Boolean get() = !Profiles.isKids || allowKids
 
-    fun isTvType(type: String) = type == "tv" || type == "channel"
+    /** Catalog types that are channels or live events (B2B GOAT TV: sports-event add-ons such as "sport" go to Live TV too). */
+    fun isTvType(type: String) = type.lowercase() in setOf("tv", "channel", "channels", "sport", "sports", "events", "live")
 
     // ---------- channels ----------
 
