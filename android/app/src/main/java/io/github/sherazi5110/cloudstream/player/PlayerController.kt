@@ -820,7 +820,7 @@ class PlayerController(
                     val why = io.github.sherazi5110.cloudstream.LiveTv.diagnose(first.url, first.headers)
                     if (why == null) {
                         // The stream answers like a stream, yet the player couldn't play it: likely the app's fault, not the link's.
-                        error = "${response.name}'s stream is online, but the player couldn't play it. This looks like a problem in Stream Goat, not the channel."
+                        error = "${response.name}'s stream is online, but the player couldn't play it. This looks like a problem in B2B GOAT TV, not the channel."
                         appIssue = buildString {
                             appendLine("Live TV channel that answers but doesn't play")
                             appendLine("Channel: ${response.name}")

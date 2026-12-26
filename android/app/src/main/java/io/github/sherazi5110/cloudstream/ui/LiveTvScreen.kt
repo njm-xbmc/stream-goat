@@ -225,6 +225,11 @@ fun LiveTvScreen() {
 
     val all = channels
     when {
+        LiveTv.sources().isEmpty() && io.github.sherazi5110.cloudstream.b2b.B2B.locked -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            EmptyState("Live TV", "Your channels are on their way from your provider.", button = "Try again") {
+                scope.launch { io.github.sherazi5110.cloudstream.b2b.B2B.check(); force = true; version++ }
+            }
+        }
         LiveTv.sources().isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             EmptyState("Live TV", "Add an M3U playlist, an Xtream Codes login or a Stremio TV add-on in Settings → Live TV.",
                 button = "Add a source") { ProfileUi.guarded { if (isWideNow) Nav.select(Tab.MORE) else Nav.open(Screen.SettingsPage(Section.LIVETV.name)) } }
@@ -258,11 +263,11 @@ fun LiveTvScreen() {
             }
         }
         row("All sources", null, sourceId == null) { sourceId = null }
-        LiveTv.sources().filter { it.enabled }.forEach { s -> row(s.name, s.kind.label, s.id == sourceId) { sourceId = s.id } }
+        LiveTv.sources().filter { it.enabled }.forEach { s -> row(s.name, if (io.github.sherazi5110.cloudstream.b2b.B2B.locked) null else s.kind.label, s.id == sourceId) { sourceId = s.id } }
         val hiddenCount = remember(version) { LiveTv.hidden().size }
         if (hiddenCount > 0) row("Show $hiddenCount hidden channel${if (hiddenCount == 1) "" else "s"} again", null, false) { LiveTv.unhideAll() }
         row("Refresh channels and guide", null, false) { force = true; version++ }
-        row("Live TV sources…", null, false) { ProfileUi.guarded { if (isWideNow) Nav.select(Tab.MORE) else Nav.open(Screen.SettingsPage(Section.LIVETV.name)) } }
+        if (!io.github.sherazi5110.cloudstream.b2b.B2B.locked) row("Live TV sources…", null, false) { ProfileUi.guarded { if (isWideNow) Nav.select(Tab.MORE) else Nav.open(Screen.SettingsPage(Section.LIVETV.name)) } }
     }
 }
 

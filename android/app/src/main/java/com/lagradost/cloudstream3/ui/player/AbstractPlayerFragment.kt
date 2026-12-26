@@ -1,7 +1,7 @@
 package com.lagradost.cloudstream3.ui.player
 
 /**
- * Stand-ins for the official app's player screens. Stream Goat has its own player, so none of these is ever shown;
+ * Stand-ins for the official app's player screens. B2B GOAT TV has its own player, so none of these is ever shown;
  * they exist because some extensions check for them (NordicBytes watches screens with `is AbstractPlayerFragment`,
  * issue #108), and a missing class made that check close the app.
  */

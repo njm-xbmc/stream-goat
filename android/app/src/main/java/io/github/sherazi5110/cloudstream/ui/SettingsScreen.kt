@@ -323,7 +323,7 @@ private fun ProfilesSection() {
 @Composable
 private fun AppearanceSection() {
     var intro by remember { mutableStateOf(Settings.startupAnimation) }
-    SwitchRow("Startup animation", "The short Stream Goat intro when the app opens (tap to skip).", intro) { intro = it; Settings.startupAnimation = it }
+    SwitchRow("Startup animation", "The short B2B GOAT TV intro when the app opens (tap to skip).", intro) { intro = it; Settings.startupAnimation = it }
     Heading("Poster size")
     var posterSize by remember { mutableStateOf(Settings.posterSize) }
     ChoiceChips(listOf("small", "medium", "large"), { it.replaceFirstChar { c -> c.uppercase() } }, { it == posterSize }) {
@@ -418,12 +418,12 @@ private fun AppearanceSection() {
         io.github.sherazi5110.cloudstream.Memory.Level.BALANCED -> "Balanced: for devices with 3–4 GB."
         io.github.sherazi5110.cloudstream.Memory.Level.PERFORMANCE -> "Performance: keeps more in memory for faster scrolling and going back. For devices with 6 GB or more."
     } + " This device has ${if (mem.deviceMb > 0) "%.1f GB".format(mem.deviceMb / 1024.0) else "unknown"} RAM. Some changes apply after a restart.")
-    var usage by remember { mutableStateOf("Stream Goat is using ${mem.usedMb()} MB of ${mem.maxMb()} MB it may use.") }
+    var usage by remember { mutableStateOf("B2B GOAT TV is using ${mem.usedMb()} MB of ${mem.maxMb()} MB it may use.") }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(usage, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
         PillButton("Free memory now", null, primary = false, compact = true) {
             mem.trim(deep = true); System.gc()
-            usage = "Stream Goat is using ${mem.usedMb()} MB of ${mem.maxMb()} MB it may use."
+            usage = "B2B GOAT TV is using ${mem.usedMb()} MB of ${mem.maxMb()} MB it may use."
         }
     }
 
@@ -653,6 +653,13 @@ private fun LiveTvSection() {
         ChoiceChips(listOf("list", "cards"), { if (it == "cards") "Cards" else "Channel list" }, { it == layout || (it == "list" && layout == "guide") }) { layout = it; Settings.liveLayout = it }
         PillButton("Remote and mouse guide", null, primary = false, compact = true, modifier = Modifier.padding(top = 8.dp)) { RemoteHelp.show = true }
         Hint("Channel list: filters, channels, and the selected channel's guide for the next 24 hours. Cards: the channel cards and guide rows.")
+    }
+    // B2B GOAT TV: channels come from the provider's panel; their addresses are never shown and can't be changed.
+    if (io.github.sherazi5110.cloudstream.b2b.B2B.locked) {
+        Heading("Channels")
+        Hint("Your channels and TV guide come from your provider and stay up to date by themselves.")
+        sources.forEach { src -> Text(src.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 4.dp)) }
+        return
     }
     if (sources.isEmpty()) Hint("No sources yet. Add an M3U playlist (with an optional XMLTV guide), an Xtream Codes login, or a Stremio add-on with TV channels.")
     sources.forEach { src ->
@@ -933,16 +940,18 @@ private fun AboutSection() {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 12.dp)) {
         Logo(48.dp)
         Column(Modifier.padding(start = 12.dp)) {
-            Text("Stream Goat", style = MaterialTheme.typography.headlineSmall)
+            Text("B2B GOAT TV", style = MaterialTheme.typography.headlineSmall)
             Text("Version ${versionName ?: "?"}", style = MaterialTheme.typography.bodySmall)
-            Text("Created by Syed Ali Hamza", style = MaterialTheme.typography.bodyMedium, color = Palette.accent)
+            Text("Based on Stream Goat by Syed Ali Hamza (GPL-3.0)", style = MaterialTheme.typography.bodyMedium, color = Palette.accent)
+            io.github.sherazi5110.cloudstream.b2b.B2B.user?.let { Text("Signed in as $it", style = MaterialTheme.typography.bodySmall, color = Palette.muted) }
         }
     }
+    if (io.github.sherazi5110.cloudstream.b2b.B2B.enabled && io.github.sherazi5110.cloudstream.b2b.B2B.signedIn)
+        PillButton("Sign out", null, primary = false, compact = true, modifier = Modifier.padding(bottom = 8.dp)) {
+            Confirm.ask("Sign out?", "You'll need your username and password to sign in again.", "Sign out") { io.github.sherazi5110.cloudstream.b2b.B2B.signOut() }
+        }
     PillButton("Source code on GitHub", null, primary = false, compact = true) {
-        com.lagradost.cloudstream3.CloudStreamApp.openBrowser("https://github.com/sherazi5110/stream-goat", context.findActivity())
-    }
-    PillButton("Join us on Reddit (r/StreamGoatplayer)", null, primary = false, compact = true, modifier = Modifier.padding(top = 8.dp)) {
-        com.lagradost.cloudstream3.CloudStreamApp.openBrowser("https://www.reddit.com/r/StreamGoatplayer/", context.findActivity())
+        com.lagradost.cloudstream3.CloudStreamApp.openBrowser("https://github.com/njm-xbmc/stream-goat/tree/b2b", context.findActivity())
     }
     // A problem without a crash: GitHub's new-issue page with the device and version filled in (a QR code on TVs).
     PillButton("Report a glitch or problem", null, primary = false, compact = true, modifier = Modifier.padding(top = 8.dp)) {

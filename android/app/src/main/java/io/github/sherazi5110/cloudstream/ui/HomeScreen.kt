@@ -130,7 +130,7 @@ private fun NoExtensions() {
                 return@Column
             }
             EmptyState(
-                "Welcome to Stream Goat",
+                "Welcome to B2B GOAT TV",
                 "Add a repository and install an extension to fill Home. Extensions are the same ones the official app uses.",
                 button = "Add extensions",
             ) { Nav.select(Tab.EXTENSIONS) }

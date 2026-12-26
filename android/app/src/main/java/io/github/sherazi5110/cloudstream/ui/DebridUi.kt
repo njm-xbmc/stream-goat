@@ -208,7 +208,7 @@ private fun CodeBox(kind: Debrid.Kind, c: Debrid.Code) {
                 App.context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(c.directUrl ?: c.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }.onFailure { App.toast("Open $page in a browser and enter ${c.code}") }
         }
-        Hint("Sign in there and allow Stream Goat, then come back: this screen moves on by itself.")
+        Hint("Sign in there and allow B2B GOAT TV, then come back: this screen moves on by itself.")
     } else Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
         val target = c.directUrl ?: c.url
         val qr = remember(target) { qrBitmap(target, 360).asImageBitmap() }
@@ -218,7 +218,7 @@ private fun CodeBox(kind: Debrid.Kind, c: Debrid.Code) {
             Text(page, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text("and enter this code:", style = MaterialTheme.typography.bodyMedium)
             Text(c.code, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, letterSpacing = 3.sp, color = Palette.accent)
-            Hint("Then allow Stream Goat. This screen moves on by itself.")
+            Hint("Then allow B2B GOAT TV. This screen moves on by itself.")
         }
     }
 }

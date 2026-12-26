@@ -1,5 +1,6 @@
 package io.github.sherazi5110.cloudstream.ui
 
+import kotlinx.coroutines.launch
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -59,21 +60,26 @@ fun GlitchDialog() {
             val saved = if (attach) d.shot?.let { GlitchReport.save(it) } else null
             if (attach && saved == null) App.toast("Couldn't save the screenshot")
             io.github.sherazi5110.cloudstream.DevLog.glitch(what, report(saved), d.shot)
-            sendGlitch(context, GlitchReport.issueUrl(what, report(saved), saved != null), GlitchReport.issueUrl(what, report(saved), saved != null, maxReport = 900))
+            if (io.github.sherazi5110.cloudstream.b2b.B2B.enabled) {
+                val body = what + "\n\n" + report(saved)
+                App.scope.launch {
+                    val ok = io.github.sherazi5110.cloudstream.b2b.B2B.sendLog(body)
+                    App.toast(if (ok) "Sent to your provider (${io.github.sherazi5110.cloudstream.b2b.B2B.lastLogCode})" else "Couldn't send it. Try again later")
+                }
+            } else sendGlitch(context, GlitchReport.issueUrl(what, report(saved), saved != null), GlitchReport.issueUrl(what, report(saved), saved != null, maxReport = 900))
             close()
         },
         extra = {
             PillButton("Copy", null, primary = false, compact = true) {
                 runCatching {
                     (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                        .setPrimaryClip(ClipData.newPlainText("Stream Goat glitch report", (what.takeIf { it.isNotBlank() }?.let { "$it\n\n" } ?: "") + report(null)))
+                        .setPrimaryClip(ClipData.newPlainText("B2B GOAT TV glitch report", (what.takeIf { it.isNotBlank() }?.let { "$it\n\n" } ?: "") + report(null)))
                     App.toast("Copied")
                 }
             }
         },
     ) {
-        Hint(if (App.isTv) "Say what looks wrong, then scan the QR code with your phone to post it on GitHub. Nothing is sent until you press Submit there."
-            else "Say what looks wrong. GitHub opens with everything below filled in; you add the screenshot there and press Submit. Nothing is sent by the app.")
+        Hint("Say what looks wrong, then press Send: it goes to your provider with the app's details below.")
         Spacer(Modifier.height(10.dp))
         OutlinedTextField(what, { what = it }, Modifier.tvKeyboard().fillMaxWidth(), minLines = 2, maxLines = 5,
             placeholder = { Text("What went wrong? e.g. \"The play button is hidden behind the title\"") })
@@ -82,12 +88,12 @@ fun GlitchDialog() {
             val image = remember(shot) { shot.asImageBitmap() }
             Image(image, "Screenshot of the screen", Modifier.fillMaxWidth().heightIn(max = 200.dp)
                 .border(1.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(8.dp)), contentScale = ContentScale.Fit)
-            if (!App.isTv) SwitchRow("Save this screenshot", "To Pictures → Stream Goat, so you can add it to the report", attach) { attach = it }
+            if (!App.isTv) SwitchRow("Save this screenshot", "To Pictures → B2B GOAT TV, so you can add it to the report", attach) { attach = it }
         }
         Spacer(Modifier.height(4.dp))
         SwitchRow("Show what the app adds", d.screen, showDetails) { showDetails = it }
         if (showDetails) Column(Modifier.padding(top = 4.dp)) {
-            Text(log?.let { report(if (attach) "Pictures/Stream Goat/glitch-….png" else null) } ?: "Reading the app's log…",
+            Text(log?.let { report(if (attach) "Pictures/B2B GOAT TV/glitch-….png" else null) } ?: "Reading the app's log…",
                 fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 14.sp, style = MaterialTheme.typography.bodySmall)
         }
     }

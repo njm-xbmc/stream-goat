@@ -120,11 +120,11 @@ object Downloads {
     // ---------- where files go ----------
 
     /**
-     * The app's own folder on shared storage (Android/data/<app>/files/Movies/Stream Goat): no storage
+     * The app's own folder on shared storage (Android/data/<app>/files/Movies/B2B GOAT TV): no storage
      * permission needed. Uninstalling the app removes it.
      */
     fun folder(): File =
-        App.context.getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES)?.let { File(it, "Stream Goat") }
+        App.context.getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES)?.let { File(it, "B2B GOAT TV") }
             ?: File(App.context.filesDir, "downloads")
 
     // ---------- the list ----------

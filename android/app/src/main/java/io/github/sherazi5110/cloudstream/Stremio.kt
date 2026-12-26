@@ -156,6 +156,7 @@ object StremioAddons {
 
     /** Downloads and installs (or updates) an add-on; throws with a readable message when it isn't one. */
     suspend fun install(input: String): Addon {
+        if (io.github.sherazi5110.cloudstream.b2b.B2B.locked) throw IllegalArgumentException("Add-ons come from your provider")
         val url = normalize(input)
         val response = app.get(url, timeout = 20)
         if (!response.isSuccessful) throw IllegalArgumentException("The address answered HTTP ${response.code}")
@@ -169,7 +170,27 @@ object StremioAddons {
         return addon
     }
 
-    fun remove(url: String) = save(stored().filterNot { it.first.url == url })
+    fun remove(url: String) { if (io.github.sherazi5110.cloudstream.b2b.B2B.locked) return; save(stored().filterNot { it.first.url == url }) }
+
+    /**
+     * B2B GOAT TV: the panel's add-ons, in its order, and no others. Each manifest is read again (a failure keeps the
+     * stored one).
+     */
+    suspend fun syncPanel(urls: List<String>) {
+        val wanted = urls.map { normalize(it) }.distinct()
+        val have = stored().associateBy { it.first.url }
+        val next = wanted.mapNotNull { url ->
+            val fresh = runCatching {
+                val r = app.get(url, timeout = 20)
+                val json = JSONObject(r.text)
+                val m = Manifest.parse(json)
+                Addon(url, m, true) to json
+            }.getOrNull()
+            fresh ?: have[url]?.let { (a, j) -> a.copy(enabled = true) to j }
+        }.distinctBy { it.first.manifest.id }
+        if (next.map { it.first.url to it.first.manifest.version } == stored().map { it.first.url to it.first.manifest.version }) return
+        save(next)
+    }
 
     private fun offered(): MutableSet<String> =
         runCatching { JSONArray(prefs.getString("preinstalled", "[]")).let { a -> (0 until a.length()).map { a.getString(it) } } }
@@ -180,6 +201,7 @@ object StremioAddons {
      * list. Returns the names added.
      */
     suspend fun preinstall(): List<String> {
+        if (io.github.sherazi5110.cloudstream.b2b.B2B.enabled) return emptyList()
         val offered = offered()
         val added = mutableListOf<String>()
         for (url in preinstalled) {
@@ -198,7 +220,7 @@ object StremioAddons {
         return added
     }
 
-    fun setEnabled(url: String, enabled: Boolean) = save(stored().map { (a, j) -> if (a.url == url) a.copy(enabled = enabled) to j else a to j })
+    fun setEnabled(url: String, enabled: Boolean) { if (io.github.sherazi5110.cloudstream.b2b.B2B.locked) return; save(stored().map { (a, j) -> if (a.url == url) a.copy(enabled = enabled) to j else a to j }) }
 
     /** One [MainAPI] per enabled add-on that has catalogs or metadata. */
     fun apis(): List<MainAPI> = all().filter { a ->

@@ -59,6 +59,9 @@ object Updates {
 
     /** The APK made for this device's processor, else the universal one. */
     private fun pickApk(assets: org.json.JSONArray): Pair<String, Long>? {
+        // B2B GOAT TV: the panel's update is one APK (any name).
+        if (io.github.sherazi5110.cloudstream.b2b.B2B.enabled) return (0 until assets.length()).map { assets.getJSONObject(it) }
+            .firstOrNull { it.optString("name").endsWith(".apk", true) }?.let { it.optString("browser_download_url") to it.optLong("size") }
         val all = (0 until assets.length()).map { assets.getJSONObject(it) }.filter { it.optString("name").endsWith(".apk") && "android" in it.optString("name") }
         val abis = android.os.Build.SUPPORTED_ABIS.toList() + "universal"
         for (abi in abis) all.firstOrNull { it.optString("name") == "streamgoat-android-$abi.apk" }
@@ -93,6 +96,15 @@ object Updates {
     suspend fun check(current: String): Release? = withContext(Dispatchers.IO) { checkRelease(current) }
 
     private suspend fun checkRelease(current: String): Release? {
+        // B2B GOAT TV: updates come from the panel (App Update page), never from Stream Goat's GitHub.
+        io.github.sherazi5110.cloudstream.b2b.B2B.releasesUrl?.let { url ->
+            val list = org.json.JSONArray(app.get(url, timeout = 15).text)
+            val json = list.optJSONObject(0) ?: return null
+            val tag = json.optString("tag_name").takeIf { it.isNotBlank() } ?: return null
+            val apk = json.optJSONArray("assets")?.let { pickApk(it) } ?: return null
+            val sha = json.optJSONArray("assets")?.optJSONObject(0)?.optString("digest")?.removePrefix("sha256:")?.takeIf { it.length == 64 }
+            return if (newer(tag, current)) Release(tag.trimStart('v', 'V'), url, apk.first, apk.second, sha256 = sha) else null
+        }
         if (channel == "test") {
             val json = JSONObject(app.get("https://api.github.com/repos/$REPO/releases/tags/test-build", timeout = 15).text)
             val (apk, size) = pickApk(json.optJSONArray("assets") ?: return null) ?: return null
@@ -130,10 +142,10 @@ object Updates {
     var progress by androidx.compose.runtime.mutableStateOf<Int?>(null)
         private set
 
-    /** Whether Android lets this app install updates ("Install unknown apps" for Stream Goat). */
+    /** Whether Android lets this app install updates ("Install unknown apps" for B2B GOAT TV). */
     fun canInstall(): Boolean = android.os.Build.VERSION.SDK_INT < 26 || App.context.packageManager.canRequestPackageInstalls()
 
-    /** Opens Android's "Install unknown apps" switch for Stream Goat. */
+    /** Opens Android's "Install unknown apps" switch for B2B GOAT TV. */
     fun askInstallPermission(context: android.content.Context) {
         runCatching {
             context.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,

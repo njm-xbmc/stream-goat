@@ -88,6 +88,8 @@ object LiveTv {
      * hand-checked list of free channels. They can be removed in Settings → Live TV like any other.
      */
     private fun seedDefaults() {
+        // B2B GOAT TV: the panel gives the sources; no public lists.
+        if (io.github.sherazi5110.cloudstream.b2b.B2B.enabled) return
         if (prefs.contains("sources")) return
         val country = java.util.Locale.getDefault().country.takeIf { it.length == 2 }?.lowercase()
         val list = buildList {
@@ -123,8 +125,22 @@ object LiveTv {
         changed()
     }
 
+    /**
+     * B2B GOAT TV: the panel's sources, replacing every saved one (they can't be changed on the device). Channels are
+     * loaded again when a source changed.
+     */
+    fun setPanelSources(list: List<Source>) {
+        val old = saved()
+        if (old == list) return
+        save(list)
+        (old.map { it.id } - list.map { it.id }.toSet()).forEach { File(cacheDir, "$it.json").delete() }
+        // A changed login or address: its saved channels are out of date.
+        list.forEach { n -> old.firstOrNull { it.id == n.id }?.takeIf { it != n }?.let { File(cacheDir, "${n.id}.json").delete() } }
+    }
+
     /** Adds an M3U or Xtream source after checking it answers; returns it with its channel count. */
     suspend fun add(kind: Kind, url: String, name: String? = null, epgUrl: String? = null, user: String? = null, pass: String? = null): Pair<Source, Int> {
+        if (io.github.sherazi5110.cloudstream.b2b.B2B.locked) throw IllegalArgumentException("Channels come from your provider")
         if (kind == Kind.STREMIO) {
             // A TV add-on is an ordinary Stremio add-on; its TV catalogs are routed here.
             val addon = StremioAddons.install(cleanAddress(url))
@@ -159,6 +175,7 @@ object LiveTv {
     }
 
     fun remove(id: String) {
+        if (io.github.sherazi5110.cloudstream.b2b.B2B.locked) return
         if (id.startsWith("stremio:")) StremioAddons.all().firstOrNull { "stremio:" + it.manifest.id == id }?.let { StremioAddons.remove(it.url) }
         else save(saved().filterNot { it.id == id })
         File(cacheDir, "$id.json").delete()
@@ -166,6 +183,7 @@ object LiveTv {
     }
 
     fun setEnabled(id: String, on: Boolean) {
+        if (io.github.sherazi5110.cloudstream.b2b.B2B.locked) return
         if (id.startsWith("stremio:")) StremioAddons.all().firstOrNull { "stremio:" + it.manifest.id == id }?.let { StremioAddons.setEnabled(it.url, on) }
         else save(saved().map { if (it.id == id) it.copy(enabled = on) else it })
         changed()
@@ -379,7 +397,7 @@ object LiveTv {
 
     /** Why a playlist address couldn't be read, in words (not "Unable to resolve host…"). */
     private fun whyNot(url: String, e: java.io.IOException): String {
-        val host = runCatching { java.net.URI(url).host }.getOrNull() ?: "that site"
+        val host = if (io.github.sherazi5110.cloudstream.b2b.B2B.locked) "The server" else runCatching { java.net.URI(url).host }.getOrNull() ?: "that site"
         val code = Regex("^HTTP (\\d{3})").find(e.message.orEmpty())?.groupValues?.get(1)?.toIntOrNull()
         return when {
             e is java.net.UnknownHostException -> "$host doesn't exist any more, or your internet is off. If the internet works, the playlist's site is gone: ask whoever shared it for a new link"
@@ -647,9 +665,9 @@ object LiveTv {
         }.build()
         client.newCall(request).execute().use { r ->
             if (!r.isSuccessful) return when (r.code) {
-                401, 403, 451 -> "refused (HTTP ${r.code} from ${r.request.url.host}): blocked in this country, or needs a login"
-                404, 410 -> "gone (HTTP ${r.code} from ${r.request.url.host})"
-                else -> "HTTP ${r.code} from ${r.request.url.host}"
+                401, 403, 451 -> "refused (HTTP ${r.code} from ${if (io.github.sherazi5110.cloudstream.b2b.B2B.locked) "the server" else r.request.url.host}): blocked in this country, or needs a login"
+                404, 410 -> "gone (HTTP ${r.code} from ${if (io.github.sherazi5110.cloudstream.b2b.B2B.locked) "the server" else r.request.url.host})"
+                else -> "HTTP ${r.code} from ${if (io.github.sherazi5110.cloudstream.b2b.B2B.locked) "the server" else r.request.url.host}"
             }
             // Lists in full (up to 256 KB): Pluto TV's is 20 KB with 2.5 KB addresses, and reading only 8 KB cut its
             // first stream address in half, which Pluto refused (401): 2,748 working channels were hidden.
@@ -756,7 +774,7 @@ object LiveTv {
         }
         val youtube = e.kind.startsWith("youtube")
         return """<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="strict-origin-when-cross-origin"><title>Stream Goat</title>
+<meta name="referrer" content="strict-origin-when-cross-origin"><title>B2B GOAT TV</title>
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head>
 <body><iframe id="p" src="$src" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 """ + (if (youtube) """<script>function onYouTubeIframeAPIReady(){new YT.Player('p',{events:{onReady:function(ev){ev.target.playVideo()},onError:function(ev){if(window.StreamGoat)StreamGoat.error(String(ev.data))}}})}</script>

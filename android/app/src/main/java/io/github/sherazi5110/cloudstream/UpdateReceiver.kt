@@ -16,7 +16,7 @@ class UpdateReceiver : BroadcastReceiver() {
                 // Android's "Install update?" screen. If it can't open (the app went to the background), say so
                 // instead of nothing happening (the update then looked installed, and every check offered it again).
                 runCatching { context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    .onFailure { App.toast("Android didn't show the install screen. Keep Stream Goat open and try the update again.") }
+                    .onFailure { App.toast("Android didn't show the install screen. Keep B2B GOAT TV open and try the update again.") }
             }
             PackageInstaller.STATUS_SUCCESS -> Unit   // the app is replaced and restarts
             else -> {

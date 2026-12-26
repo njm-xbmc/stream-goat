@@ -67,7 +67,7 @@ fun OfflineState(modifier: Modifier = Modifier, onRetry: () -> Unit) {
             androidx.compose.animation.core.infiniteRepeatable(tween(1400), androidx.compose.animation.core.RepeatMode.Reverse), label = "pulse")
         Box(Modifier.size(120.dp).graphicsLayer { alpha = pulse }, contentAlignment = Alignment.Center) { Logo(120.dp) }
         Text("You're offline", style = MaterialTheme.typography.titleLarge)
-        Text("Stream Goat can't reach the internet. Check your Wi-Fi, then try again. Downloaded titles still play.",
+        Text("B2B GOAT TV can't reach the internet. Check your Wi-Fi, then try again. Downloaded titles still play.",
             style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = Palette.muted)
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PillButton("Try again", Icons.Filled.Refresh, compact = true) { onRetry() }

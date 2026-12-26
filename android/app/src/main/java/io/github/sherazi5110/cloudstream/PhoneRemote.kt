@@ -82,7 +82,7 @@ object PhoneRemote {
     fun canOpenFromBackground(): Boolean = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q ||
         android.provider.Settings.canDrawOverlays(App.context)
 
-    /** Brings Stream Goat to the front (from the phone, with the app in the background or closed). */
+    /** Brings B2B GOAT TV to the front (from the phone, with the app in the background or closed). */
     private fun bringToFront(): Boolean = runCatching {
         App.context.startActivity(android.content.Intent(App.context, MainActivity::class.java)
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
@@ -198,16 +198,16 @@ object PhoneRemote {
         return when {
             method == "GET" && path == "/state" -> 200 to state()
             method == "POST" && path == "/open" -> { val done = onMain { bringToFront() } == true
-                200 to JSONObject().put("ok", done).put("error", if (done) "" else "Open Stream Goat on the TV") }
+                200 to JSONObject().put("ok", done).put("error", if (done) "" else "Open B2B GOAT TV on the TV") }
             method == "POST" && path == "/key" -> {
                 // In the background: the first press brings the app back (the key itself would go nowhere).
                 if (!appVisible) {
                     val done = onMain { bringToFront() } == true
-                    200 to JSONObject().put("ok", false).put("error", if (done) "Opening Stream Goat on the TV" else "Open Stream Goat on the TV")
+                    200 to JSONObject().put("ok", false).put("error", if (done) "Opening B2B GOAT TV on the TV" else "Open B2B GOAT TV on the TV")
                 } else { onMain { key(o.optString("key")) }; ok }
             }
             method == "POST" && path == "/text" -> {
-                if (!appVisible) { onMain { bringToFront() }; 200 to JSONObject().put("ok", false).put("error", "Opening Stream Goat on the TV: type again in a moment") }
+                if (!appVisible) { onMain { bringToFront() }; 200 to JSONObject().put("ok", false).put("error", "Opening B2B GOAT TV on the TV: type again in a moment") }
                 else {
                     val into = onMain { text(o.optString("text").take(40_000), o.optBoolean("submit")) }
                     200 to JSONObject().put("ok", true).put("into", into ?: "search")
@@ -224,7 +224,7 @@ object PhoneRemote {
                     val done = onMain { bringToFront() } == true
                     // Done once the app is on screen.
                     if (done) main.postDelayed({ go(o.optString("to"), o.optString("name")) }, 700)
-                    200 to JSONObject().put("ok", done).put("error", if (done) "" else "Open Stream Goat on the TV")
+                    200 to JSONObject().put("ok", done).put("error", if (done) "" else "Open B2B GOAT TV on the TV")
                 } else { val msg = onMain { go(o.optString("to"), o.optString("name")) }; 200 to JSONObject().put("ok", msg == null).put("error", msg ?: "") }
             }
             else -> null

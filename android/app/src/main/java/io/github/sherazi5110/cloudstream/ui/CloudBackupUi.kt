@@ -80,9 +80,9 @@ private fun ago(ms: Long): String {
     }
 }
 
-/** "Lenovo TB522FU · 3 min ago · Stream Goat 8.0.1" */
+/** "Lenovo TB522FU · 3 min ago · B2B GOAT TV 8.0.1" */
 private fun CloudBackup.Remote.describe(): String =
-    listOfNotNull(ago(time), if (shared) device?.let { "last from $it" } else null, app?.let { "Stream Goat $it" }).joinToString(" · ")
+    listOfNotNull(ago(time), if (shared) device?.let { "last from $it" } else null, app?.let { "B2B GOAT TV $it" }).joinToString(" · ")
 
 private fun date(iso: String): String = runCatching {
     java.time.Instant.parse(iso).atZone(java.time.ZoneId.systemDefault())
@@ -100,8 +100,8 @@ internal fun CloudBackupSection() {
     }
     if (!state.signedIn) {
         Hint("Sign in with the same Google account on every device (phone, TV, computer) and they stay in sync: My list, history, " +
-            "where you stopped, watched marks, extensions, Live TV and playlists. One backup in your Google Drive, in a \"Stream Goat backups\" " +
-            "folder: Stream Goat only sees the files it made, never your other files.")
+            "where you stopped, watched marks, extensions, Live TV and playlists. One backup in your Google Drive, in a \"B2B GOAT TV backups\" " +
+            "folder: B2B GOAT TV only sees the files it made, never your other files.")
         PillButton("Sign in with Google", Icons.Filled.CloudUpload, compact = true, modifier = Modifier.padding(top = 6.dp)) { CloudUi.signingIn = true }
         return
     }
@@ -140,7 +140,7 @@ fun CloudDialogs() {
             androidx.compose.foundation.layout.Column(Modifier.padding(24.dp).widthIn(max = 520.dp).fillMaxWidth()
                 .glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(22.dp), blur = false).padding(20.dp)) {
                 androidx.compose.material3.Text("Backup restored", style = androidx.compose.material3.MaterialTheme.typography.headlineSmall)
-                Hint("Your settings, profiles, lists, history and extensions are back. Stream Goat needs to restart to use them.")
+                Hint("Your settings, profiles, lists, history and extensions are back. B2B GOAT TV needs to restart to use them.")
                 androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(top = 16.dp), contentAlignment = androidx.compose.ui.Alignment.CenterEnd) {
                     PillButton("Restart now", Icons.Filled.Refresh, compact = true) { restartApp(context) }
                 }
@@ -189,7 +189,7 @@ internal fun SignInBody(signIn: CloudBackup.SignIn?, error: String?, tv: Boolean
                         App.context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(s.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }.onFailure { App.toast("Open ${s.url} in a browser and enter ${s.userCode}") }
                 }
-                Hint("Paste the code there, choose your Google account and allow Stream Goat to keep its backups in your Drive. " +
+                Hint("Paste the code there, choose your Google account and allow B2B GOAT TV to keep its backups in your Drive. " +
                     "Then come back: this screen moves on by itself.")
                 Hint("Or on another phone or computer, open ${s.url.removePrefix("https://").removePrefix("www.")} and enter the code.")
             }
@@ -202,7 +202,7 @@ internal fun SignInBody(signIn: CloudBackup.SignIn?, error: String?, tv: Boolean
                     Text("and enter this code:", style = MaterialTheme.typography.bodyMedium)
                     Text(s.userCode, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, letterSpacing = 3.sp,
                         color = Palette.accent)
-                    Hint("Then choose your Google account and allow Stream Goat to keep its backup in your Drive. This screen moves on by itself.")
+                    Hint("Then choose your Google account and allow B2B GOAT TV to keep its backup in your Drive. This screen moves on by itself.")
                 }
             }
         }
@@ -252,7 +252,7 @@ private fun RestoreDialog(remote: CloudBackup.Remote) {
         }
     }) {
         Hint((if (remote.shared) "The shared backup of all your devices" else "The old backup" + (remote.device?.let { " from $it" } ?: "") +
-            (if (remote.mine) " (this device)" else "")) + ", saved ${date(remote.modified)}" + (remote.app?.let { " (Stream Goat $it)" } ?: "") + ".")
+            (if (remote.mine) " (this device)" else "")) + ", saved ${date(remote.modified)}" + (remote.app?.let { " (B2B GOAT TV $it)" } ?: "") + ".")
         Hint(if (remote.shared) "Restoring replaces this device's profiles, My list, history, repositories and extensions with the backup's " +
             "(they're normally kept in sync anyway); this device's settings stay. The extensions are downloaded again."
         else "Restoring replaces this device's settings, profiles, My list, history, repositories and extensions with the backup's. " +

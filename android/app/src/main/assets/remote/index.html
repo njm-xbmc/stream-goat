@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0B0D14">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Stream Goat remote</title>
+<title>B2B GOAT TV remote</title>
 <style>
   :root {
     --bg: #0B0D14; --text: #F4F5F8; --muted: #A3A9B8; --accent: #FFC83D; --on-accent: #1A1405;
@@ -198,7 +198,7 @@
   <div class="top">
     <div class="logo">SG</div>
     <div>
-      <h1>Stream Goat</h1>
+      <h1>B2B GOAT TV</h1>
       <div class="sub"><span class="dot off" id="dot"></span><span id="status">Not connected</span></div>
     </div>
   </div>
@@ -220,7 +220,7 @@
 
   <!-- Remote -->
   <div class="away glass hidden" id="away">
-    <div>Stream Goat isn't on the TV screen<small id="awayNote">Any button brings it back.</small></div>
+    <div>B2B GOAT TV isn't on the TV screen<small id="awayNote">Any button brings it back.</small></div>
     <button class="primary" id="openBtn">Open it</button>
   </div>
 
@@ -377,7 +377,7 @@
   }
   function relayStatus() {
     $('dot').classList.toggle('off', !(ws && ws.readyState === 1 && tvOnline));
-    $('status').textContent = !(ws && ws.readyState === 1) ? 'Connecting\u2026' : tvOnline ? 'Connected to your TV' : 'TV is offline: open Stream Goat on the TV';
+    $('status').textContent = !(ws && ws.readyState === 1) ? 'Connecting\u2026' : tvOnline ? 'Connected to your TV' : 'TV is offline: open B2B GOAT TV on the TV';
   }
   function connectRelay() {
     if (!relay || (ws && ws.readyState <= 1)) return;
@@ -472,7 +472,7 @@
   function press(k) { buzz(); api('/key', { key: k }).then(function (j) { if (j.ok === false && j.error) { toast(j.error); setTimeout(poll, 1200); } }).catch(function () {}); }
   $('openBtn').onclick = function () {
     buzz();
-    api('/open', {}).then(function (j) { toast(j.ok ? 'Opening Stream Goat on the TV' : (j.error || 'Couldn\u2019t open it')); setTimeout(poll, 1200); }).catch(function () {});
+    api('/open', {}).then(function (j) { toast(j.ok ? 'Opening B2B GOAT TV on the TV' : (j.error || 'Couldn\u2019t open it')); setTimeout(poll, 1200); }).catch(function () {});
   };
   Array.prototype.forEach.call(document.querySelectorAll('[data-key]'), function (b) {
     var k = b.dataset.key, rep = /^(up|down|left|right)$/.test(k), t1, t2;

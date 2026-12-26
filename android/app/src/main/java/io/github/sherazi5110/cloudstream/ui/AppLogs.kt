@@ -63,7 +63,7 @@ fun AppLogsSection() {
     var errorsOnly by remember { mutableStateOf(true) }
     var text by remember { mutableStateOf("Loading…") }
     var refresh by remember { mutableStateOf(0) }
-    LaunchedEffect(errorsOnly, refresh) { text = AppLogs.read(errorsOnly) }
+    LaunchedEffect(errorsOnly, refresh) { text = io.github.sherazi5110.cloudstream.b2b.B2B.scrub(AppLogs.read(errorsOnly)) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Smoothness: Reset, move around (rows, tabs, settings) for a minute, Refresh, and send the line.
         var smooth by remember { mutableStateOf(io.github.sherazi5110.cloudstream.Smoothness.report()) }
@@ -84,12 +84,12 @@ fun AppLogsSection() {
             PillButton("Refresh", null, primary = false, compact = true) { refresh++ }
             PillButton("Copy", null, primary = false, compact = true) {
                 val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
-                cm?.setPrimaryClip(android.content.ClipData.newPlainText("Stream Goat log", text)); App.toast("Log copied")
+                cm?.setPrimaryClip(android.content.ClipData.newPlainText("B2B GOAT TV log", text)); App.toast("Log copied")
             }
             PillButton("Share", null, primary = false, compact = true) {
                 runCatching {
                     ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
-                        .putExtra(Intent.EXTRA_SUBJECT, "Stream Goat log").putExtra(Intent.EXTRA_TEXT, text.takeLast(90_000)), "Share log")
+                        .putExtra(Intent.EXTRA_SUBJECT, "B2B GOAT TV log").putExtra(Intent.EXTRA_TEXT, text.takeLast(90_000)), "Share log")
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
             }

@@ -129,7 +129,7 @@ fun TopNav(modifier: Modifier = Modifier) {
     }
 }
 
-/** "Stream Goat" with the goat word in the accent. */
+/** "B2B GOAT TV" with the goat word in the accent. */
 @Composable
 private fun Wordmark(modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {

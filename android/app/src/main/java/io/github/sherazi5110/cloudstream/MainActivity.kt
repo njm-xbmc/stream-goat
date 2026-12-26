@@ -55,7 +55,7 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
         setContent {
             io.github.sherazi5110.cloudstream.ui.TvScale {
                 CloudStreamTheme {
-                    io.github.sherazi5110.cloudstream.ui.TvKeyboard.Provide { AppRoot() }
+                    io.github.sherazi5110.cloudstream.ui.TvKeyboard.Provide { io.github.sherazi5110.cloudstream.ui.B2BGate { AppRoot() } }
                     // Over every screen, the player included.
                     io.github.sherazi5110.cloudstream.ui.GlitchDialog()
                     io.github.sherazi5110.cloudstream.ui.GitHubReportQr()
@@ -66,6 +66,7 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
     }
 
     private val intro = androidx.compose.runtime.mutableStateOf(false)
+    private var lastPanelCheck = System.currentTimeMillis()
     private val shake by lazy { ShakeToReport(this) }
 
     /**
@@ -96,6 +97,8 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity() {
     override fun onResume() {
         super.onResume()
         PhoneRemote.appVisible = true
+        // B2B GOAT TV: the panel's sources and whether the line is still active (at most every 10 minutes).
+        if (System.currentTimeMillis() - lastPanelCheck > 10 * 60_000L) { lastPanelCheck = System.currentTimeMillis(); App.scope.launch { runCatching { io.github.sherazi5110.cloudstream.b2b.B2B.check() } } }
         shake.start()
         // Back in the app: what was finished meanwhile in another WeTrakr app shows here (at most every 2 minutes).
         App.scope.launch { runCatching { WeTrakrSync.pull() } }

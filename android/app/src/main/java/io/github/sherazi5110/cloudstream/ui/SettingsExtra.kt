@@ -144,11 +144,11 @@ internal fun GeneralSection() {
         "More is usually faster; some sites limit connections (then try 4).")
     var ask by remember { mutableStateOf(Settings.downloadAsk) }
     SwitchRow("Ask which source and quality", "When you press Download, choose the source and, for streams, the quality. Off: the best one is picked.", ask) { ask = it; Settings.downloadAsk = it }
-    Hint("Saved in the app's own folder (Android/data/io.github.sherazi5110.cloudstream/files/Movies/Stream Goat).")
+    Hint("Saved in the app's own folder (Android/data/io.github.sherazi5110.cloudstream/files/Movies/B2B GOAT TV).")
     if (Build.VERSION.SDK_INT >= 23) PillButton("Allow running in the background", Icons.Filled.BatteryFull, primary = false, compact = true,
         modifier = Modifier.padding(top = 6.dp)) {
         runCatching { context.startActivity(Intent(AndroidSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-            .onFailure { App.toast("Open Android Settings → Apps → Stream Goat → Battery → Unrestricted") }
+            .onFailure { App.toast("Open Android Settings → Apps → B2B GOAT TV → Battery → Unrestricted") }
     }
 
     Heading("Network blocks")
@@ -197,10 +197,12 @@ internal fun BackupSection() {
 
     Heading("App updates")
     var check by remember { mutableStateOf(Settings.checkUpdates) }
-    SwitchRow("Check for updates", "Once a day, from this project's GitHub releases. Updates download and install inside the app.", check) { check = it; Settings.checkUpdates = it }
-    var testChannel by remember { mutableStateOf(Updates.channel == "test") }
-    SwitchRow("Test builds", "Get the newest test builds instead of the published versions (may have bugs).", testChannel) {
-        testChannel = it; Updates.channel = if (it) "test" else "release"
+    SwitchRow("Check for updates", "Once a day, from your provider. Updates download and install inside the app.", check) { check = it; Settings.checkUpdates = it }
+    if (!io.github.sherazi5110.cloudstream.b2b.B2B.enabled) {
+        var testChannel by remember { mutableStateOf(Updates.channel == "test") }
+        SwitchRow("Test builds", "Get the newest test builds instead of the published versions (may have bugs).", testChannel) {
+            testChannel = it; Updates.channel = if (it) "test" else "release"
+        }
     }
     var checking by remember { mutableStateOf(false) }
     PillButton(if (checking) "Checking…" else "Check now (version $versionName)", Icons.Filled.SystemUpdate, primary = false, compact = true,
@@ -296,7 +298,7 @@ fun UpdateDialog() {
                 Hint("Downloading… ${progress}%")
                 LinearProgressIndicator(progress = { (progress ?: 0) / 100f }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
             }
-            needPermission -> Hint("Android needs your OK once: turn on \"Allow from this source\" for Stream Goat, come back, then tap \"Allow and install\".")
+            needPermission -> Hint("Android needs your OK once: turn on \"Allow from this source\" for B2B GOAT TV, come back, then tap \"Allow and install\".")
             rel.apk != null -> Hint((if (rel.test) rel.version.replaceFirstChar { it.uppercase() } + ". " else "") +
                 (if (rel.patch != null) "A small update (%.1f MB instead of %.0f MB): ".format(rel.patchSize / 1048576.0, rel.size / 1048576.0) else "") +
                 "It downloads here and installs over this version: your extensions, settings, history and downloads are kept.")

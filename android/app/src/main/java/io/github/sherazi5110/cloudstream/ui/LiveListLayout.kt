@@ -245,7 +245,7 @@ private fun Inspector(c: LiveTv.Channel, number: Int, now: Long, guideVersion: I
         Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             val kind = if (c.url.substringBefore('?').endsWith(".m3u8", true)) "HLS stream" else if (c.url.startsWith("http")) "Direct stream" else "Add-on stream"
             Text(kind, style = MaterialTheme.typography.labelSmall, color = Palette.muted, modifier = Modifier.weight(1f))
-            Text("Copy stream", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.card(RoundedCornerShape(8.dp)) {
+            if (!io.github.sherazi5110.cloudstream.b2b.B2B.locked) Text("Copy stream", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.card(RoundedCornerShape(8.dp)) {
                 val cm = io.github.sherazi5110.cloudstream.App.context.getSystemService(android.content.ClipboardManager::class.java)
                 cm?.setPrimaryClip(android.content.ClipData.newPlainText(c.name, c.url))
                 io.github.sherazi5110.cloudstream.App.toast("Stream address copied")

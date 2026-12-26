@@ -27,7 +27,9 @@ enum class ThemeMode(val label: String) {
 
 /** Ready-made looks: a background style plus an accent (and a second colour for gradients), applied together. */
 enum class ThemePreset(val label: String, val mode: ThemeMode, val accent: String, val accent2: String? = null) {
-    GOAT_GOLD("Goat Gold", ThemeMode.CINEMA, "#ffcf33"),
+    // B2B GOAT TV: Haven (as in B2B FORGE TV) is the look everyone starts with.
+    HAVEN("Haven", ThemeMode.GLASS, "#8b5cf6", "#ec4899"),
+    GOAT_GOLD("Gold", ThemeMode.CINEMA, "#ffcf33"),
     CRIMSON_NIGHT("Crimson Night", ThemeMode.DARK, "#e8194f"),
     MATCHDAY("Matchday", ThemeMode.CINEMA, "#ff7a1a", "#e3261b"),
     OCEAN_GLASS("Ocean Glass", ThemeMode.GLASS, "#22b8f0"),
@@ -99,9 +101,9 @@ object ThemeState {
 
     /** Reads the current profile's look (at start and after switching profile). New profiles get Goat Gold. */
     fun load() {
-        mode = runCatching { ThemeMode.valueOf(prefs.getString("theme_mode", null) ?: "CINEMA") }.getOrDefault(ThemeMode.CINEMA)
-        accentHex = prefs.getString("theme_accent", null)?.takeIf { it.matches(HEX) } ?: Accent.GOLD.hex
-        accent2Hex = prefs.getString("theme_accent2", null)?.takeIf { it.matches(HEX) }
+        mode = runCatching { ThemeMode.valueOf(prefs.getString("theme_mode", null) ?: "GLASS") }.getOrDefault(ThemeMode.GLASS)
+        accentHex = prefs.getString("theme_accent", null)?.takeIf { it.matches(HEX) } ?: ThemePreset.HAVEN.accent
+        accent2Hex = if (prefs.contains("theme_accent2")) prefs.getString("theme_accent2", null)?.takeIf { it.matches(HEX) } else ThemePreset.HAVEN.accent2
         tint = prefs.getInt("theme_tint", 0).coerceIn(0, 2)
         fromArtwork = prefs.getBoolean("theme_artwork", false)
         blur = prefs.getBoolean("theme_blur", !io.github.sherazi5110.cloudstream.Images.lowMemoryDevice)
@@ -263,6 +265,17 @@ private fun Color.luminance(): Float = androidx.compose.ui.graphics.Color(red, g
 fun GlassBackdrop(modifier: Modifier = Modifier) {
     val a = Palette.accent
     androidx.compose.foundation.Canvas(modifier) {
+        // Haven (B2B FORGE TV's look): deep indigo to plum to magenta, with violet and pink light.
+        if (ThemeState.preset == ThemePreset.HAVEN) {
+            drawRect(Brush.linearGradient(listOf(Color(0xFF0D0A21), Color(0xFF280E40), Color(0xFF761E62)),
+                androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset(size.width, size.height)))
+            fun glow(cx: Float, cy: Float, r: Float, c: Color) = drawCircle(
+                Brush.radialGradient(listOf(c, c.copy(alpha = 0f)), center = androidx.compose.ui.geometry.Offset(size.width * cx, size.height * cy), radius = size.maxDimension * r),
+                radius = size.maxDimension * r, center = androidx.compose.ui.geometry.Offset(size.width * cx, size.height * cy))
+            glow(0.15f, 0.10f, 0.55f, Color(0xFF8B5CF6).copy(alpha = 0.35f))
+            glow(0.85f, 0.95f, 0.6f, Color(0xFFEC4899).copy(alpha = 0.30f))
+            return@Canvas
+        }
         drawRect(Brush.linearGradient(listOf(Color(0xFF0B0820), Color(0xFF120A2C), Color(0xFF070512))))
         fun blob(cx: Float, cy: Float, r: Float, c: Color) = drawCircle(
             Brush.radialGradient(listOf(c, c.copy(alpha = 0f)), center = androidx.compose.ui.geometry.Offset(size.width * cx, size.height * cy), radius = size.maxDimension * r),

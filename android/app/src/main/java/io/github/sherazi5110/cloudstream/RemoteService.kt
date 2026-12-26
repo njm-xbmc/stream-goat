@@ -14,7 +14,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 
 /**
- * Settings → Phone remote: keeps the app (and the remote's web page) running while Stream Goat is in the
+ * Settings → Phone remote: keeps the app (and the remote's web page) running while B2B GOAT TV is in the
  * background, so the phone can bring it back and control it. Shows a quiet notification while it runs.
  */
 class RemoteService : Service() {
@@ -30,7 +30,7 @@ class RemoteService : Service() {
         val n = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_phone_call_forward)
             .setContentTitle("Phone remote is on")
-            .setContentText("Your phone can control Stream Goat. Turn it off in Settings → Phone remote.")
+            .setContentText("Your phone can control B2B GOAT TV. Turn it off in Settings → Phone remote.")
             .setContentIntent(open)
             .setOngoing(true)
             .setSilent(true)

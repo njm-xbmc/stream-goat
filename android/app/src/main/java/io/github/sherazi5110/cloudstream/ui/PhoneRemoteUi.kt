@@ -89,11 +89,11 @@ internal fun PhoneRemoteSection() {
             PillButton("New code", Icons.Filled.Refresh, Modifier.padding(start = 16.dp), primary = false, compact = true) { PhoneRemote.newCode() }
         }
     }
-    Heading("When Stream Goat isn't open")
+    Heading("When B2B GOAT TV isn't open")
     Hint("The remote keeps running in the background (a quiet notification shows it), and starts again when this device turns on. " +
-        "The volume works from any app; a press on the remote brings Stream Goat back to the screen.")
+        "The volume works from any app; a press on the remote brings B2B GOAT TV back to the screen.")
     if (!canOpen) {
-        Hint("To bring Stream Goat back from another app, Android needs \"Display over other apps\" for Stream Goat.")
+        Hint("To bring B2B GOAT TV back from another app, Android needs \"Display over other apps\" for B2B GOAT TV.")
         val ctx = androidx.compose.ui.platform.LocalContext.current
         PillButton("Allow opening from the phone", Icons.Filled.OpenInNew, Modifier.padding(top = 6.dp), primary = false, compact = true) {
             val pkg = android.net.Uri.parse("package:" + ctx.packageName)
@@ -104,7 +104,7 @@ internal fun PhoneRemoteSection() {
             }.getOrDefault(false)
             if (!opened) io.github.sherazi5110.cloudstream.App.toast("This device has no such screen: open Settings → Apps → Special app access → Display over other apps")
         }
-    } else Hint("✓ The phone can bring Stream Goat back from other apps.")
+    } else Hint("✓ The phone can bring B2B GOAT TV back from other apps.")
     Heading("Paired phones")
     if (PhoneRemote.phones.isEmpty()) Hint("None yet.")
     PhoneRemote.phones.toList().forEach { phone ->

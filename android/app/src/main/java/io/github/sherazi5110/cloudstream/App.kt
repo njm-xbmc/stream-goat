@@ -55,6 +55,8 @@ object App {
         // The YouTube engine of the YouTube and Music tabs (sign-in state for the top bar).
         runCatching { io.github.sherazi5110.cloudstream.yt.Yt.init(context) }
         io.github.sherazi5110.cloudstream.ui.ThemeState.load()
+        // B2B GOAT TV: the provider's panel (sign-in, sources).
+        io.github.sherazi5110.cloudstream.b2b.B2B.init()
         I18n.load()
         Images.install()
         Memory.install()
@@ -114,5 +116,5 @@ object App {
     }
 
     /** Shows a short message from anywhere, like extensions do. */
-    fun toast(message: String) { GlitchReport.step("Message: $message"); CommonActivity.showToast(I18n.tr(message)) }
+    fun toast(raw: String) { val message = io.github.sherazi5110.cloudstream.b2b.B2B.scrub(raw); GlitchReport.step("Message: $message"); CommonActivity.showToast(I18n.tr(message)) }
 }

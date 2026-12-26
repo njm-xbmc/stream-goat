@@ -388,6 +388,12 @@ private fun StremioTab() {
     val addons = remember(version) { io.github.sherazi5110.cloudstream.StremioAddons.all() }
     var url by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    // B2B GOAT TV: the add-ons come from the provider's panel and can't be seen or changed here.
+    if (io.github.sherazi5110.cloudstream.b2b.B2B.locked) {
+        Text("Your movies and series sources come from your provider and stay up to date by themselves.",
+            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(24.dp))
+        return
+    }
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Text("Add-ons are installed by the address of their manifest.json (or a stremio:// link). Streams from every add-on that has them " +

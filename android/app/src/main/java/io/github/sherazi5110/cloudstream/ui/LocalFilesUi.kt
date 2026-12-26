@@ -55,7 +55,7 @@ fun LocalFilesTab() {
     if (!allowed) {
         Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Your videos", style = MaterialTheme.typography.titleLarge)
-            Text("Films and shows saved on this device, as a library: shows grouped by season and episode, posters, and Continue watching. Stream Goat only reads them on this device.",
+            Text("Films and shows saved on this device, as a library: shows grouped by season and episode, posters, and Continue watching. B2B GOAT TV only reads them on this device.",
                 style = MaterialTheme.typography.bodyMedium)
             PillButton("Allow access to videos", null) { ask.launch(permission) }
         }

@@ -18,7 +18,8 @@ object Backup {
      * Settings stores that hold nothing worth moving (caches, this device's paths), or that belong to this device
      * only: its Google Drive sign-in (cloud_backup) and its last crash report (crash).
      */
-    private val skip = Regex("^(WebView|androidx|com\\.google)|cache|^(cloud_backup|crash|ai_translate)$", RegexOption.IGNORE_CASE)
+    // B2B GOAT TV: the panel sign-in and its sources (logins, addresses) never go in a backup.
+    private val skip = Regex("^(WebView|androidx|com\\.google)|cache|^(cloud_backup|crash|ai_translate|b2b_panel|livetv_sources|stremio_addons)$", RegexOption.IGNORE_CASE)
 
     private fun names(): List<String> = File(App.context.applicationInfo.dataDir, "shared_prefs").listFiles { f -> f.name.endsWith(".xml") }
         ?.map { it.name.removeSuffix(".xml") }.orEmpty().filterNot { skip.containsMatchIn(it) }.sorted()
@@ -65,7 +66,7 @@ object Backup {
     /** Replaces the settings stores found in [json]. Returns how many stores were restored. */
     fun import(json: String): Int {
         val root = JSONObject(json)
-        require(root.optString("format") == FORMAT) { "This isn't a Stream Goat backup file" }
+        require(root.optString("format") == FORMAT) { "This isn't a B2B GOAT TV backup file" }
         val stores = root.getJSONObject("stores")
         var n = 0
         for (name in stores.keys()) {
@@ -98,7 +99,7 @@ object Backup {
     /** The settings stores of a backup file (name → key → value). */
     fun stores(json: String): JSONObject {
         val root = JSONObject(json)
-        require(root.optString("format") == FORMAT) { "This isn't a Stream Goat backup file" }
+        require(root.optString("format") == FORMAT) { "This isn't a B2B GOAT TV backup file" }
         return root.getJSONObject("stores")
     }
 
