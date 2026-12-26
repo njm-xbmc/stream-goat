@@ -494,6 +494,12 @@ private fun LiveContent(all: List<LiveTv.Channel>, now: Long, guideVersion: Int,
         // CH+ / CH− step through the list as shown (one row per channel): with the unmerged list they went to another
         // copy of the same channel.
         val listed = remember(shown) { LiveTv.mergeSame(shown) }
+        // B2B GOAT TV: the timeline guide (as in B2B FORGE TV) on TVs and tablets.
+        if (io.github.sherazi5110.cloudstream.Settings.liveLayout == "timeline" && docked) {
+            LiveGuideGrid(listed, shownFilters, counts, filter, { filter = it }, favourites, { numbers[it.key] ?: 0 }, now, guideVersion, { toolbar() },
+                onPlay = { c -> LivePlayback.play(scope, c, listed) }, onMenu = { c -> holdFavourite(c) })
+            return
+        }
         LiveChannelList(listed, shownFilters, counts, filter, { filter = it }, favourites, { numbers[it.key] ?: 0 }, now, guideVersion, { toolbar() }, countryPicker = if (countries.size >= 2) countryPicker else null,
             onPlay = { c -> LivePlayback.play(scope, c, listed) }, onMenu = { c -> holdFavourite(c) },
             onFavourite = { c -> val adding = c.key !in favourites; LiveTv.toggleFavourite(c); favVersion++

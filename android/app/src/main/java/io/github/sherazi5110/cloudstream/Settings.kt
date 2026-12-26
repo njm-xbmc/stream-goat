@@ -382,7 +382,7 @@ object Settings {
     /** Live TV's country filter as last picked: null = never picked (your country), "ALL" = all countries. */
     /** Live TV on TVs and tablets: "list" (categories · channels · preview) or "cards". */
     var liveLayout: String
-        get() = string("live_layout", "list")
+        get() = string("live_layout", if (io.github.sherazi5110.cloudstream.b2b.B2B.enabled) "timeline" else "list")
         set(v) = put("live_layout", v)
 
     var liveCountry: String?

@@ -650,9 +650,9 @@ private fun LiveTvSection() {
     run {
         Heading("Layout")
         var layout by remember { mutableStateOf(Settings.liveLayout) }
-        ChoiceChips(listOf("list", "cards"), { if (it == "cards") "Cards" else "Channel list" }, { it == layout || (it == "list" && layout == "guide") }) { layout = it; Settings.liveLayout = it }
+        ChoiceChips(listOf("timeline", "list", "cards"), { when (it) { "cards" -> "Cards"; "timeline" -> "TV guide"; else -> "Channel list" } }, { it == layout || (it == "list" && layout == "guide") }) { layout = it; Settings.liveLayout = it }
         PillButton("Remote and mouse guide", null, primary = false, compact = true, modifier = Modifier.padding(top = 8.dp)) { RemoteHelp.show = true }
-        Hint("Channel list: filters, channels, and the selected channel's guide for the next 24 hours. Cards: the channel cards and guide rows.")
+        Hint("TV guide: the channels and their programmes on a timeline (TVs and tablets). Channel list: filters, channels, and the selected channel's guide for the next 24 hours. Cards: the channel cards and guide rows.")
     }
     // B2B GOAT TV: channels come from the provider's panel; their addresses are never shown and can't be changed.
     if (io.github.sherazi5110.cloudstream.b2b.B2B.locked) {
