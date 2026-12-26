@@ -557,13 +557,15 @@ object LiveTv {
 
     /** Check the channels showing in the background when Live TV opens (each at most once a day). On by default. */
     var autoCheck: Boolean
-        get() = prefs.getString("auto_check", null) != "false"
-        set(v) { prefs.edit().putString("auto_check", v.toString()).apply() }
+        // B2B GOAT TV: off unless turned on. Checking a provider's channels opens a connection to each, which a line
+        // with one connection refuses (so every channel looked broken and was hidden) and which kicks off what's playing.
+        get() = prefs.getString("b2b_auto_check", null)?.let { it != "false" } ?: !io.github.sherazi5110.cloudstream.b2b.B2B.enabled
+        set(v) { prefs.edit().putString("b2b_auto_check", v.toString()).apply() }
 
     /** Leave out channels the last check found not working (on by default). */
     var hideNotWorking: Boolean
-        get() = prefs.getString("hide_not_working", null) != "false"
-        set(v) { prefs.edit().putString("hide_not_working", v.toString()).apply(); changed() }
+        get() = prefs.getString("b2b_hide_not_working", null)?.let { it != "false" } ?: !io.github.sherazi5110.cloudstream.b2b.B2B.enabled
+        set(v) { prefs.edit().putString("b2b_hide_not_working", v.toString()).apply(); changed() }
 
     /**
      * Opens every channel's stream (24 at a time) to see which answer: public playlists always carry some dead
