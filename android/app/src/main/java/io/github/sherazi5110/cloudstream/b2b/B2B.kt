@@ -91,9 +91,11 @@ object B2B {
         val j = runCatching { post("login.php", fields(user.trim(), pass)) }.getOrElse { return "Couldn't reach the service. Check your internet and try again." }
         if (!j.optBoolean("ok")) return j.optString("message").ifBlank { "Sign-in failed. Try again." }
         prefs.edit().putString("user", user.trim()).putString("pass", pass).apply()
-        apply(j)
+        // In straight away: channels, add-ons and extensions arrive in the background (installing every extension
+        // first made signing in take minutes).
         stopped = null
         signedIn = true
+        App.scope.launch(Dispatchers.IO) { runCatching { apply(j) } }
         return null
     }
 
@@ -103,7 +105,7 @@ object B2B {
         val p = prefs.getString("pass", null) ?: return
         val j = runCatching { post("check.php", fields(u, p)) }.getOrNull() ?: return   // offline: keep what's stored
         when (j.optString("status")) {
-            "ok" -> { stopped = null; if (j.has("server")) apply(j) }
+            "ok" -> { stopped = null; if (j.has("server")) runCatching { apply(j) } }
             "expired" -> stopped = Stop(j.optString("title").ifBlank { "Subscription expired" },
                 j.optString("message").ifBlank { "Your subscription has ended. Contact your provider to renew." }, j.optString("support").ifBlank { null })
             "blocked" -> stopped = Stop("Device blocked", j.optString("message").ifBlank { "This device has been blocked. Contact your provider." })
