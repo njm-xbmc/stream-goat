@@ -74,11 +74,11 @@ fun GoatMark(modifier: Modifier, tint: Color = Palette.accent, rainbow: Boolean 
     })
 }
 
-/** The logo: the goat on a black rounded tile. Follows the theme's colour. */
+/** B2B GOAT TV's logo: the white B2B mark on a round badge in the theme's colours (as the bar's pills). */
 @Composable
 fun Logo(size: Dp = 36.dp) {
-    Box(Modifier.size(size).background(Color.Black, RoundedCornerShape(size * 0.24f)), contentAlignment = Alignment.Center) {
-        GoatMark(Modifier.size(size * 0.72f))
+    Box(Modifier.size(size).background(Palette.accentBrush, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+        GoatMark(Modifier.size(size * 0.74f), tint = Palette.onAccent, rainbow = false)
     }
 }
 
