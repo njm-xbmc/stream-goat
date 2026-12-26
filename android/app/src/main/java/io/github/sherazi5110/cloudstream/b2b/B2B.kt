@@ -146,10 +146,14 @@ object B2B {
         // CloudStream extensions from the panel's Extensions page (each can be switched off on the device).
         j.optJSONArray("extensions")?.let { runCatching { PanelExtensions.sync(it) } }
         // Stremio add-ons: B2B Vod first, then the panel's add-ons (when each device asks them itself).
-        j.optJSONObject("vod")?.let { v ->
+        // Live TV add-ons (Stremio add-ons with TV catalogs: their channels go to Live TV) come after them.
+        val v = j.optJSONObject("vod")
+        val live = j.optJSONArray("live_addons")
+        if (v != null || live != null) {
             val urls = buildList {
-                if (v.optBoolean("on")) v.optString("url").takeIf { it.startsWith("http") }?.let { add(it) }
-                v.optJSONArray("addons")?.objects()?.forEach { a -> a.optString("url").takeIf { it.startsWith("http") }?.let { add(it) } }
+                if (v != null && v.optBoolean("on")) v.optString("url").takeIf { it.startsWith("http") }?.let { add(it) }
+                v?.optJSONArray("addons")?.objects()?.forEach { a -> a.optString("url").takeIf { it.startsWith("http") }?.let { add(it) } }
+                if (live != null) (0 until live.length()).map { live.optString(it) }.filter { it.startsWith("http") }.forEach { add(it) }
             }
             runCatching { StremioAddons.syncPanel(urls) }
         }
@@ -176,6 +180,8 @@ object B2B {
         LiveTv.saved().filter { it.id.startsWith("b2b") }.forEach { s ->
             runCatching { java.net.URI(s.url).host }.getOrNull()?.let { h -> t = t.replace(h, "[server]") }
         }
+        // The panel's add-ons' links can carry personal codes: their paths go too.
+        if (locked) StremioAddons.all().forEach { a -> a.base.takeIf { it.length > 12 }?.let { t = t.replace(it, "[add-on]") } }
         secrets.forEach { t = t.replace(it, "***") }
         return t
     }
