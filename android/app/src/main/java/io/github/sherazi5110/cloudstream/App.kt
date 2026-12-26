@@ -106,7 +106,8 @@ object App {
     private suspend fun startupChecks() {
         if (Settings.autoUpdateExtensions) runCatching { PluginManager.updateAll() }.getOrNull()
             ?.takeIf { it.isNotEmpty() }?.let { toast("Updated ${it.joinToString()}") }
-        if (Settings.autoInstallExtensions) runCatching { PluginManager.installMissing(includeNew = true) }.getOrNull()
+        // B2B GOAT TV: the panel decides which extensions are installed.
+        if (Settings.autoInstallExtensions && !io.github.sherazi5110.cloudstream.b2b.B2B.enabled) runCatching { PluginManager.installMissing(includeNew = true) }.getOrNull()
             ?.takeIf { it.isNotEmpty() }?.let { toast("Installed ${it.size} new extension(s)") }
         if (Settings.checkUpdates && System.currentTimeMillis() - Updates.lastCheck > 20 * 3600_000L) {
             Updates.lastCheck = System.currentTimeMillis()

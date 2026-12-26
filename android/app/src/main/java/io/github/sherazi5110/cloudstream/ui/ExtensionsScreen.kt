@@ -51,6 +51,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -96,6 +97,9 @@ fun ExtensionsScreen() {
     }
 
     var stremio by remember { mutableStateOf(false) }
+    // B2B GOAT TV: extensions come from the provider's panel; each can only be switched off or on here.
+    val locked = io.github.sherazi5110.cloudstream.b2b.B2B.locked
+    var offVersion by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
     val shownInstalled = remember(installed, query) { installed.filter { matches(query, it.name ?: it.internalName, it.internalName) } }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -119,8 +123,8 @@ fun ExtensionsScreen() {
             item {
                 // Wraps onto a second line on narrow phones.
                 FlowRow(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    PillButton("Add repository", Icons.Filled.Add, compact = true) { adding = true }
-                    PillButton("Add from phone", Icons.Filled.PhoneAndroid, primary = false, compact = true) { Nav.open(Screen.AddFromPhone) }
+                    if (!locked) PillButton("Add repository", Icons.Filled.Add, compact = true) { adding = true }
+                    if (!locked) PillButton("Add from phone", Icons.Filled.PhoneAndroid, primary = false, compact = true) { Nav.open(Screen.AddFromPhone) }
                     PillButton("Update all", Icons.Filled.Refresh, primary = false, compact = true) {
                         busy = true
                         scope.launch {
@@ -129,16 +133,20 @@ fun ExtensionsScreen() {
                             App.toast(if (updated.isEmpty()) "Everything is up to date" else "Updated ${updated.joinToString()}")
                         }
                     }
-                    if (!isTv) PillButton("From file", Icons.Filled.FileOpen, primary = false, compact = true) { picker.launch(arrayOf("*/*")) }
+                    if (!isTv && !locked) PillButton("From file", Icons.Filled.FileOpen, primary = false, compact = true) { picker.launch(arrayOf("*/*")) }
                 }
             }
             // Sites the person adds themselves, opened like an extension (the app ships none and doesn't check them).
-            item { SectionTitle("Repositories", Modifier.padding(top = 20.dp, bottom = 4.dp)) }
-            if (repos.isEmpty()) item {
+            if (locked) item {
+                Text("Your provider picks these extensions. Switch off any you don't want on this device.",
+                    style = MaterialTheme.typography.bodyMedium, color = Palette.muted, modifier = Modifier.padding(top = 12.dp))
+            }
+            if (!locked) item { SectionTitle("Repositories", Modifier.padding(top = 20.dp, bottom = 4.dp)) }
+            if (!locked && repos.isEmpty()) item {
                 Text("Add a repository by its address, a cloudstreamrepo:// link or a shortcode, the same ones the official app accepts.",
                     style = MaterialTheme.typography.bodyMedium)
             }
-            uniqueItems(repos, key = { "repo|${it.url}" }) { repo ->
+            if (!locked) uniqueItems(repos, key = { "repo|${it.url}" }) { repo ->
                 ListRow(repo.name, repo.description ?: repo.url, repo.iconUrl, onClick = { Nav.open(Screen.Repository(repo.url, repo.name)) }) {
                     IconAction(Icons.Filled.Delete, "Remove") {
                         Confirm.ask("Remove ${repo.name}?", "The repository is removed from your list. Extensions you installed from it stay.", "Remove") {
@@ -154,7 +162,9 @@ fun ExtensionsScreen() {
             uniqueItems(shownInstalled, key = { "plugin|${it.internalName}" }) { data ->
                 val failure = PluginManager.failures[data.internalName]
                 val loaded = PluginManager.loaded.values.firstOrNull { it.data.internalName == data.internalName }
+                val isOff = locked && offVersion >= 0 && io.github.sherazi5110.cloudstream.b2b.PanelExtensions.isOff(data.internalName)
                 val detail = when {
+                    isOff -> "Off on this device"
                     failure != null -> "Failed to load: ${failure.message ?: failure}"
                     loaded != null -> listOf("v${loaded.data.version}", loaded.providers.joinToString { it.name }.ifBlank { null }).filterNotNull().joinToString(" · ")
                     else -> "Loading…"
@@ -179,7 +189,10 @@ fun ExtensionsScreen() {
                                 .onFailure { App.toast("Couldn't reinstall: ${it.message ?: it}") }
                         }
                     }
-                    IconAction(Icons.Filled.Delete, "Uninstall") {
+                    if (locked) androidx.compose.material3.Switch(!isOff, onCheckedChange = { on ->
+                            io.github.sherazi5110.cloudstream.b2b.PanelExtensions.setOff(data.internalName, !on); offVersion++ },
+                        colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = Palette.accent))
+                    else IconAction(Icons.Filled.Delete, "Uninstall") {
                         Confirm.ask("Uninstall ${data.name ?: data.internalName}?", "You can install it again from its repository.", "Uninstall") {
                             PluginManager.uninstall(data.internalName); PluginManager.bumpVersion()
                         }
@@ -189,7 +202,7 @@ fun ExtensionsScreen() {
         }
     }
 
-    if (adding) AddRepoDialog(PendingRepo.url.orEmpty(), onDismiss = { adding = false; PendingRepo.url = null }) { input ->
+    if (adding && !locked) AddRepoDialog(PendingRepo.url.orEmpty(), onDismiss = { adding = false; PendingRepo.url = null }) { input ->
         adding = false
         PendingRepo.url = null
         busy = true

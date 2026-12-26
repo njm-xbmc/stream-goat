@@ -156,7 +156,8 @@ object PluginManager {
      * so Home appears at once ([onHomeLoaded], the official mainPluginsLoadedEvent), then all the others.
      */
     suspend fun loadAll(onHomeLoaded: (Boolean) -> Unit = {}): Map<String, Throwable> = coroutineScope {
-        val all = installed()
+        // B2B GOAT TV: extensions the viewer switched off aren't loaded.
+        val all = installed().filterNot { io.github.sherazi5110.cloudstream.b2b.PanelExtensions.isOff(it.internalName) }
         _progress.value = LoadProgress(0, all.size)
         val home = Settings.homePluginFile?.let { path -> all.find { it.filePath == path } }
         if (home != null) {
@@ -355,7 +356,7 @@ object PluginManager {
 
     /** Returns the plugins whose repository advertises a newer copy (see [outdated]), and installs them. */
     suspend fun updateAll(): List<String> {
-        val byRepo = installed().filter { it.isOnline && it.repositoryUrl != null }.groupBy { it.repositoryUrl!! }
+        val byRepo = installed().filter { it.isOnline && it.repositoryUrl != null && !io.github.sherazi5110.cloudstream.b2b.PanelExtensions.isOff(it.internalName) }.groupBy { it.repositoryUrl!! }
         val updated = mutableListOf<String>()
         for ((repoUrl, plugins) in byRepo) {
             val repoData = RepositoryManager.getRepositories().find { it.url == repoUrl } ?: continue

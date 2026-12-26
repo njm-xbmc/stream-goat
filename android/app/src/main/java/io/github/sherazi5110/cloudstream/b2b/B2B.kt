@@ -143,6 +143,8 @@ object B2B {
                 e.optString("epg").trim().ifBlank { null })
         }
         if (server.isNotEmpty() || list.isNotEmpty()) LiveTv.setPanelSources(list)
+        // CloudStream extensions from the panel's Extensions page (each can be switched off on the device).
+        j.optJSONArray("extensions")?.let { runCatching { PanelExtensions.sync(it) } }
         // Stremio add-ons: B2B Vod first, then the panel's add-ons (when each device asks them itself).
         j.optJSONObject("vod")?.let { v ->
             val urls = buildList {

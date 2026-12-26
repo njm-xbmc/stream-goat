@@ -148,6 +148,7 @@ object PhoneLink {
     }
 
     private suspend fun addRepo(item: Received): Received {
+        if (io.github.sherazi5110.cloudstream.b2b.B2B.locked) throw IllegalArgumentException("Extensions come from your provider")
         val repo = RepositoryManager.addRepository(item.text)
         return item.copy(kind = Kind.REPO, message = "${repo.name}: open it to install its extensions", repoUrl = repo.url, repoName = repo.name)
     }
