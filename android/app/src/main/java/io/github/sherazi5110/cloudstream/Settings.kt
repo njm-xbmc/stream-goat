@@ -255,7 +255,8 @@ object Settings {
 
     /** Audio languages to pick automatically, e.g. "en" or "ja,en"; empty = the stream's default. */
     var audioLanguage: String
-        get() = string("audio_language", "")
+        // B2B GOAT TV: English first unless the panel or the viewer says otherwise.
+        get() = string("audio_language", if (io.github.sherazi5110.cloudstream.b2b.B2B.enabled) "en" else "")
         set(v) = put("audio_language", v.trim())
 
     /** Subtitle look: size SMALL/NORMAL/LARGE/HUGE, text colour, outline 0–6, background box. */

@@ -145,6 +145,9 @@ object B2B {
                 e.optString("epg").trim().ifBlank { null })
         }
         if (server.isNotEmpty() || list.isNotEmpty()) LiveTv.setPanelSources(list)
+        // The panel's defaults: Home's extension and the audio language. Set when the panel changes them, so a viewer
+        // can still pick another afterwards.
+        j.optJSONObject("defaults")?.let { d -> applyDefaults(d) }
         // CloudStream extensions from the panel's Extensions page (each can be switched off on the device).
         j.optJSONArray("extensions")?.let { runCatching { PanelExtensions.sync(it) } }
         // Stremio add-ons: B2B Vod first, then the panel's add-ons (when each device asks them itself).
@@ -159,6 +162,35 @@ object B2B {
             }
             runCatching { StremioAddons.syncPanel(urls) }
         }
+    }
+
+    private fun applyDefaults(d: JSONObject) {
+        val home = d.optString("home").trim()
+        if (home.isNotEmpty() && home != prefs.getString("def_home", null)) {
+            prefs.edit().putString("def_home", home).apply()
+            io.github.sherazi5110.cloudstream.Settings.lastHomeProvider = home
+            io.github.sherazi5110.cloudstream.Settings.homePluginFile = null
+            pendingHome = home
+            homeSwitch()
+        }
+        if (d.has("audio")) {
+            val audio = d.optString("audio").trim()
+            if (!prefs.contains("def_audio") || audio != prefs.getString("def_audio", null)) {
+                io.github.sherazi5110.cloudstream.Settings.audioLanguage = audio
+                prefs.edit().putString("def_audio", audio).apply()
+            }
+        }
+    }
+
+    /** The panel's Home extension, until it has loaded and Home has switched to it. */
+    @Volatile private var pendingHome: String? = null
+
+    /** Switches Home to the panel's extension once it's loaded (called again as extensions load). */
+    fun homeSwitch() {
+        val name = pendingHome ?: return
+        val api = io.github.sherazi5110.cloudstream.Engine.providers().firstOrNull { it.hasMainPage && it.name.equals(name, true) } ?: return
+        App.scope.launch(Dispatchers.Main) { io.github.sherazi5110.cloudstream.ui.homeState.choose(api) }
+        pendingHome = null
     }
 
     /** Problem reports go to the panel (VESPER-style app logs), never to GitHub. */

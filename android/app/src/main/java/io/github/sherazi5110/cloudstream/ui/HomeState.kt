@@ -139,6 +139,7 @@ fun rememberHomeState(): HomeState {
     val version by PluginManager.version.collectAsState()
     LaunchedEffect(version) {
         state.providers = Engine.providers().filter { it.hasMainPage }.let(::pinnedFirst)
+        io.github.sherazi5110.cloudstream.b2b.B2B.homeSwitch()
         val list = state.providers
         val last = Settings.lastHomeProvider
         // Extensions load one after another at start: until the one you used last has loaded, Home shows another
