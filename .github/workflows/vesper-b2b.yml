@@ -1,0 +1,66 @@
+# B2B VESPER TV, built here while Actions is refused on njm-xbmc/VesperTV.
+# Builds the b2b branch of njm-xbmc/VesperTV and puts the unsigned APK on the
+# "vesper-b2b-build" release of this repo (signed outside GitHub).
+name: B2B VESPER TV build
+
+on:
+  push:
+    branches: [vesper-build]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vesper-b2b
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: njm-xbmc/VesperTV
+          ref: b2b
+          path: app
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+          cache: true
+      - run: flutter pub get
+        working-directory: app
+      - name: Build APK
+        working-directory: app
+        shell: bash
+        run: |
+          N=$((28 + ${{ github.run_number }}))
+          echo "N=$N" >> "$GITHUB_ENV"
+          set -o pipefail
+          flutter build apk --release --build-name=1.0.$N --build-number=$N --dart-define=VESPER_PAIR_RELAY=https://b2bvesper-relay.fly.dev 2>&1 | tee ../build.log
+        env:
+          VESPER_PAIR_HOST: b2bvesper-relay.fly.dev
+      - name: Keep the build log on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          grep -E "error|Error:" build.log | head -40 | sed 's/^/::error::/' || true
+          gh release view vesper-b2b-build -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create vesper-b2b-build -R "$GITHUB_REPOSITORY" --prerelease --title "B2B VESPER TV build (unsigned)" --notes "Built from njm-xbmc/VesperTV b2b." --target "$GITHUB_SHA"
+          tail -400 build.log > build-failed.log
+          gh release upload vesper-b2b-build build-failed.log -R "$GITHUB_REPOSITORY" --clobber || true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/app/outputs/flutter-apk/app-release.apk B2B_VESPER_TV_unsigned.apk
+          gh release view vesper-b2b-build -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create vesper-b2b-build -R "$GITHUB_REPOSITORY" --prerelease --title "B2B VESPER TV build (unsigned)" --notes "Built from njm-xbmc/VesperTV b2b. Signed with the B2B key outside GitHub." --target "$GITHUB_SHA"
+          gh release upload vesper-b2b-build B2B_VESPER_TV_unsigned.apk -R "$GITHUB_REPOSITORY" --clobber
+          printf 'version 1.0.%s\ncommit %s\n' "$N" "$(git -C app rev-parse HEAD)" > build-info.txt
+          gh release upload vesper-b2b-build build-info.txt -R "$GITHUB_REPOSITORY" --clobber
