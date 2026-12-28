@@ -113,6 +113,11 @@ class ExoEngine(context: Context) : PlaybackEngine {
                 }
                 override fun onPlayerError(error: PlaybackException) {
                     opening = false
+                    // Live TV fell behind the playlist's window (after a long buffer): jump back to the live edge.
+                    if (request?.live == true && error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                        android.util.Log.w("player", "ExoPlayer: behind the live window, back to live")
+                        seekToDefaultPosition(); prepare(); return
+                    }
                     android.util.Log.w("player", "ExoPlayer: ${error.errorCodeName}: ${error.message}", error)
                     // The server's answer (403: refused, often an expired address) lets the player ask the extension again.
                     val code = generateSequence(error.cause) { it.cause }
@@ -219,6 +224,9 @@ class ExoEngine(context: Context) : PlaybackEngine {
                 .build(callback)
             factory.setDrmSessionManagerProvider { manager }
         }
+        // B2B: Live TV retries a failed segment or playlist read more times before giving up (a brief drop on the
+        // provider's side no longer ends the channel).
+        if (r.live) factory.setLoadErrorHandlingPolicy(androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy(8))
         val video = factory.createMediaSource(mediaItem(r))
         // Separate audio files play alongside the video (picked in Audio, like the official app).
         val audio = r.audioFiles.mapNotNull { (url, headers) ->

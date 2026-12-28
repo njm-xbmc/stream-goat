@@ -159,7 +159,7 @@ dependencies {
     // The player: libVLC for Android (Maven Central), with this app's own controls.
     implementation("org.videolan.android:libvlc-all:3.6.5")
     // The other player engines: ExoPlayer (Media3, what the official app uses: extensions are made for it).
-    val media3 = "1.11.1"
+    val media3 = "1.11.2"
     implementation("androidx.media3:media3-exoplayer:$media3")
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     implementation("androidx.media3:media3-exoplayer-dash:$media3")
@@ -174,7 +174,7 @@ dependencies {
     // libass for anime-style (ASS/SSA) subtitles in ExoPlayer (Settings → Player → Anime subtitles). Before nextlib:
     // both carry a libass.so and only one goes in the app (see packaging): this one, whose JNI reads libass's structures.
     implementation("io.github.peerless2012:ass-media:0.6.0-rc01")
-    implementation("io.github.anilbeesetti:nextlib-media3ext:$media3-0.19.0")
+    implementation("io.github.anilbeesetti:nextlib-media3ext:1.11.1-0.19.0")
     // Torrent streaming (opt-in, Settings → Player): libtorrent through libtorrent4j, native code for each ABI.
     val libtorrent = "2.1.0-39"
     implementation("org.libtorrent4j:libtorrent4j:$libtorrent")

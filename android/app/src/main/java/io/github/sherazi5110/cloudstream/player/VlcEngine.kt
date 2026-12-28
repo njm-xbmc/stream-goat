@@ -55,7 +55,8 @@ class VlcEngine : PlaybackEngine {
                 r.headers.entries.firstOrNull { it.key.equals("Referer", true) }?.let { addOption(":http-referrer=${it.value}") }
             }
             if (r.startMs > 0) addOption(":start-time=${r.startMs / 1000.0}")
-            addOption(":network-caching=${r.startBufferMs}")
+            // B2B: Live TV keeps at least 3 s in hand, so a short gap from the provider doesn't stop the picture.
+            addOption(":network-caching=${if (r.live) maxOf(r.startBufferMs, 3000) else r.startBufferMs}")
             // Live TV: the sharpest quality from the start (VLC's HLS otherwise starts low).
             if (r.live) addOption(":adaptive-logic=highest")
             addOption(":adaptive-maxbuffer=${r.bufferAheadMs}")

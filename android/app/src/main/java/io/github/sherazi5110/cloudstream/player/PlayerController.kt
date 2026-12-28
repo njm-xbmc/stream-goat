@@ -173,9 +173,17 @@ class PlayerController(
         // Some phones' hardware video decoders stall ("buffer deadlock"): the picture freezes while the player still
         // says it's playing. If the clock stops for 8 s, reload the same source at the same place, decoded in software.
         scope.launch {
-            var last = -1L; var still = 0
+            var last = -1L; var still = 0; var waiting = 0
             while (true) {
                 delay(2_000)
+                // B2B: a live channel stuck loading for 12 s, or frozen for 8 s, reconnects (usually the provider,
+                // not the decoder).
+                if (isLive && started && buffering && !released) waiting++ else waiting = 0
+                if (waiting >= 6) { waiting = 0; if (liveReconnect()) continue }
+                if (isLive && playing && !buffering && time > 0 && time == last) {
+                    if (++still >= 4) { still = 0; last = -1L; if (liveReconnect()) continue }
+                    last = time; continue
+                }
                 if (playing && !softwareDecode && !buffering && time > 0 && time == last) still++ else still = 0
                 last = time
                 if (still >= 4) {
@@ -220,6 +228,7 @@ class PlayerController(
                 // Refused (403/401/410): the address has expired (they last minutes, and found sources
                 // are kept up to 20), so ask the extension for a fresh one at once instead of trying other players.
                 if (message != null && Regex("HTTP (401|403|410)").containsMatchIn(message) && refreshSources()) return
+                if (liveReconnect()) return
                 failover()
             }
             override fun onVideoSize(width: Int, height: Int) {
@@ -625,7 +634,8 @@ class PlayerController(
         lastVariantUrl = variantUrl
         playCalledAt = android.os.SystemClock.elapsedRealtime()
         // Switching or reloading a source goes on from where it was, even after it failed (the clock then reads 0).
-        val keep = lastGoodTime.takeIf { it > 0 } ?: startAt
+        // Live TV always joins at the live edge (a reconnect asked for the old position, which isn't there).
+        val keep = if (isLive) 0L else lastGoodTime.takeIf { it > 0 } ?: startAt
         if (variantUrl == null && (current?.url != link.url || variant != null)) loadVariants(link.also { current = it })
         current = link
         matchSurface(link)
@@ -763,7 +773,7 @@ class PlayerController(
         if (started && !isLive && len >= 180_000 && t >= len - maxOf(20_000L, len / 20)) {
             ended = true
             save(finished = true)
-        } else failover()
+        } else if (!liveReconnect()) failover()
     }
 
     /** Skips to the next source not tried yet ("Next source" on the loading screen). */
@@ -1023,6 +1033,38 @@ class PlayerController(
     private val stalls = ArrayDeque<Long>()
 
     /** Counts a pause to load mid-video; three within two minutes means the connection can't keep up. */
+    /** B2B: Live TV drops in the last 2 minutes; a channel that playing drops is reconnected quietly first. */
+    private val liveDrops = ArrayDeque<Long>()
+    private var liveRetry: kotlinx.coroutines.Job? = null
+
+    /**
+     * A live channel that was playing dropped (error, the server closed it, stuck loading): open the same channel
+     * again on the same player after a short wait, up to 6 times in 2 minutes, before trying anything else.
+     */
+    private fun liveReconnect(): Boolean {
+        if (!isLive || !started || released || ended) return false
+        val cur = current ?: return false
+        val now = android.os.SystemClock.elapsedRealtime()
+        while (liveDrops.isNotEmpty() && now - liveDrops.first() > 120_000) liveDrops.removeFirst()
+        if (liveDrops.size >= 6) { liveDrops.clear(); return false }
+        liveDrops.addLast(now)
+        val n = liveDrops.size
+        val wait = longArrayOf(500, 1_000, 2_000, 3_000, 5_000, 5_000)[n - 1]
+        android.util.Log.w("player", "${cur.name}: live stream dropped, reconnecting ($n) in ${wait}ms")
+        io.github.sherazi5110.cloudstream.GlitchReport.step("Live stream dropped, reconnect $n")
+        playing = false; buffering = true; error = null
+        liveRetry?.cancel()
+        liveRetry = scope.launch {
+            delay(wait)
+            if (released || current?.url != cur.url) return@launch
+            play(cur, lastVariantUrl)
+            // Still nothing after 15 s: count it as another drop.
+            delay(15_000)
+            if (!released && current?.url == cur.url && !playing && !liveReconnect()) failover()
+        }
+        return true
+    }
+
     private fun stalled() {
         val now = android.os.SystemClock.elapsedRealtime()
         stalls.addLast(now)
