@@ -176,14 +176,11 @@ class PlayerController(
             var last = -1L; var still = 0; var waiting = 0
             while (true) {
                 delay(2_000)
-                // B2B: a live channel stuck loading for 12 s, or frozen for 8 s, reconnects (usually the provider,
-                // not the decoder).
+                // B2B: a live channel stuck loading for 12 s reconnects (usually the provider). Its clock isn't
+                // used: VLC's clock on a live stream can stand still while the picture plays.
                 if (isLive && started && buffering && !released) waiting++ else waiting = 0
                 if (waiting >= 6) { waiting = 0; if (liveReconnect()) continue }
-                if (isLive && playing && !buffering && time > 0 && time == last) {
-                    if (++still >= 4) { still = 0; last = -1L; if (liveReconnect()) continue }
-                    last = time; continue
-                }
+                if (isLive) { still = 0; last = time; continue }
                 if (playing && !softwareDecode && !buffering && time > 0 && time == last) still++ else still = 0
                 last = time
                 if (still >= 4) {
@@ -1053,6 +1050,8 @@ class PlayerController(
         android.util.Log.w("player", "${cur.name}: live stream dropped, reconnecting ($n) in ${wait}ms")
         io.github.sherazi5110.cloudstream.GlitchReport.step("Live stream dropped, reconnect $n")
         playing = false; buffering = true; error = null
+        // The reconnect's own loading isn't a sign of slow internet ("too slow for this video").
+        lastSeekAt = now + wait
         liveRetry?.cancel()
         liveRetry = scope.launch {
             delay(wait)
