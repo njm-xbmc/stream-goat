@@ -376,8 +376,15 @@ object Settings {
         set(v) = put("player_engine", v)
 
     /** The engine for one kind of source ([PlayerSource]): "EXO" or "VLC". */
-    fun engineFor(kind: String): String = string("player_engine_$kind", when (kind) { "extension", "stremio" -> "EXO"; else -> "VLC" })
-    fun setEngineFor(kind: String, engine: String) = put("player_engine_$kind", engine)
+    // B2B: Live TV plays with ExoPlayer by default (VLC dropped out on the provider's channels); its own key so
+    // boxes that had the old VLC default move over, and a choice made in Settings still sticks.
+    private fun engineKey(kind: String) =
+        if (kind == "live" && io.github.sherazi5110.cloudstream.b2b.B2B.enabled) "b2b_player_engine_live" else "player_engine_$kind"
+    fun engineFor(kind: String): String = string(engineKey(kind), when (kind) {
+        "extension", "stremio" -> "EXO"
+        "live" -> if (io.github.sherazi5110.cloudstream.b2b.B2B.enabled) "EXO" else "VLC"
+        else -> "VLC" })
+    fun setEngineFor(kind: String, engine: String) = put(engineKey(kind), engine)
 
     /** Ask which engine to play with every time a video starts. */
     /** Live TV's country filter as last picked: null = never picked (your country), "ALL" = all countries. */
